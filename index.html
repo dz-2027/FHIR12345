@@ -7,57 +7,174 @@
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
+    :root {
+      color-scheme: light;
+      --ink: #172c3b;
+      --muted: #536777;
+      --paper: #f2f7f8;
+      --card: #ffffff;
+      --line: #d7e3e7;
+      --teal: #0d6b68;
+      --teal-dark: #084c4a;
+      --teal-soft: #e6f4f2;
+      --blue: #245c82;
+      --shadow: 0 12px 30px rgba(22, 52, 67, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; padding: 2rem 1.1rem 3rem; background: var(--paper); }
+    main { width: min(100%, 66rem); margin: 0 auto; }
+    .page-header { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.5rem; }
+    .brand-mark { display: grid; place-items: center; flex: 0 0 3.25rem; width: 3.25rem; height: 3.25rem; color: white; background: linear-gradient(145deg, #168780, #245c82); border-radius: 1rem; box-shadow: 0 8px 18px rgba(13, 107, 104, .2); }
+    h1 { margin: 0; color: var(--ink); font-size: clamp(1.7rem, 4vw, 2.25rem); line-height: 1.15; letter-spacing: -.035em; }
+    .page-subtitle { margin: .35rem 0 0; color: var(--muted); }
+    section { margin: 0; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); }
+    .welcome-card, .record-card { padding: clamp(1rem, 3vw, 1.5rem); }
+    .welcome-card { max-width: 42rem; }
+    .record-stack { display: grid; gap: 1rem; }
+    .identity-card { background: linear-gradient(135deg, #fff 55%, #edf8f6); }
+    .identity-row { display: flex; align-items: center; gap: 1rem; }
+    .identity-icon { display: grid; place-items: center; flex: 0 0 3rem; width: 3rem; height: 3rem; color: var(--teal-dark); background: var(--teal-soft); border-radius: .9rem; }
+    .identity-copy { min-width: 0; }
+    .identity-copy h2, .card-heading h2 { margin: 0; color: var(--ink); font-size: 1.1rem; letter-spacing: -.01em; }
+    #identity { margin: .35rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
+    .section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .card-heading { display: flex; align-items: center; gap: .7rem; margin: 0 0 .9rem; }
+    .section-icon { display: grid; place-items: center; flex: 0 0 2.35rem; width: 2.35rem; height: 2.35rem; color: var(--teal-dark); background: var(--teal-soft); border-radius: .7rem; }
+    .section-icon.blue { color: #214f78; background: #eaf2fa; }
+    .section-icon.gold { color: #71521a; background: #fbf3df; }
+    .section-icon.rose { color: #82464b; background: #faeded; }
+    .summary-list { margin: 0; padding: 0; list-style: none; }
+    .summary-list li { padding: .65rem 0; border-top: 1px solid #e8eef0; overflow-wrap: anywhere; }
+    .summary-list li:first-child { border-top: 0; padding-top: 0; }
+    .summary-list li:last-child { padding-bottom: 0; }
+    p { max-width: 70ch; }
+    .muted { color: var(--muted); }
+    .error { color: #842b35; background: #fff0f0; border: 1px solid #e9c7ca; border-radius: .75rem; padding: .85rem 1rem; }
+    .welcome-links { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.25rem; }
+    a { color: var(--blue); font-weight: 650; text-underline-offset: .2em; }
+    .button-link, button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.8rem; padding: .65rem 1rem; border: 1px solid var(--teal); border-radius: .7rem; color: #fff; background: var(--teal); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .button-link:hover, button:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+    .button-link.secondary { color: var(--teal-dark); background: white; }
+    .button-link.secondary:hover { background: var(--teal-soft); }
+    button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid #e2aa43; outline-offset: 3px; }
+    .share-card { border-color: #bddbd7; background: linear-gradient(160deg, #fff, #f3faf9); }
+    .share-copy { color: var(--muted); }
+    #share-status { min-height: 1.55em; }
+    textarea { display: block; width: 100%; min-height: 5.5rem; padding: .75rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); background: #fff; font: inherit; overflow-wrap: anywhere; }
+    #qr { display: none; width: fit-content; max-width: 100%; margin: 1rem 0 0; padding: .75rem; border: 1px solid var(--line); border-radius: .75rem; background: white; }
+    #qr img, #qr canvas { max-width: 100%; height: auto; }
+    .signout-row { padding: .25rem .2rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 42rem) {
+      body { padding: 1.25rem .8rem 2rem; }
+      .section-grid { grid-template-columns: 1fr; gap: .8rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .card { transition: box-shadow 160ms ease, transform 160ms ease; }
+      .card:hover { box-shadow: 0 16px 34px rgba(22, 52, 67, .1); transform: translateY(-1px); }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>My summary</h1>
+    <header class="page-header">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+          <path d="M16 5v22M5 16h22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="12.5" stroke="currentColor" stroke-width="1.5" opacity=".8"/>
+        </svg>
+      </div>
+      <div>
+        <h1>My summary</h1>
+        <p class="page-subtitle">Your health information, organized in one place</p>
+      </div>
+    </header>
 
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+    <section id="signed-out" class="card welcome-card">
+      <div class="card-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+        </span>
+        <h2>Welcome to your patient summary</h2>
+      </div>
+      <p>Sign in as the patient to view your International Patient Summary from the SMART sandbox. You can create a SMART Health Link with a QR code to share the encrypted summary.</p>
+      <nav class="welcome-links" aria-label="Patient app links">
+        <a class="button-link" href="./launch.html">Sign in</a>
+        <a class="button-link secondary" href="./health.html">Health check</a>
+      </nav>
     </section>
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
-
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
-
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+    <section id="record" class="record-stack" aria-label="Patient summary" hidden>
+      <section class="card record-card identity-card" aria-labelledby="patient-heading">
+        <div class="identity-row">
+          <span class="identity-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </span>
+          <div class="identity-copy">
+            <h2 id="patient-heading">Patient</h2>
+            <p id="identity"></p>
+          </div>
+        </div>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <div class="section-grid">
+        <section class="card record-card" aria-labelledby="problems-heading">
+          <div class="card-heading">
+            <span class="section-icon rose" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span>
+            <h2 id="problems-heading">Problems</h2>
+          </div>
+          <ul id="problems" class="summary-list"></ul>
+        </section>
+        <section class="card record-card" aria-labelledby="allergies-heading">
+          <div class="card-heading">
+            <span class="section-icon gold" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h2 id="allergies-heading">Allergies</h2>
+          </div>
+          <ul id="allergies" class="summary-list"></ul>
+        </section>
+        <section class="card record-card" aria-labelledby="medications-heading">
+          <div class="card-heading">
+            <span class="section-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 3.5 10 10a4.24 4.24 0 0 1-6 6l-10-10a4.24 4.24 0 0 1 6-6Z"/><path d="m8 16 8-8"/></svg></span>
+            <h2 id="medications-heading">Medications</h2>
+          </div>
+          <ul id="medications" class="summary-list"></ul>
+        </section>
+        <section class="card record-card" aria-labelledby="immunizations-heading">
+          <div class="card-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h2 id="immunizations-heading">Immunizations</h2>
+          </div>
+          <ul id="immunizations" class="summary-list"></ul>
+        </section>
+        <section class="card record-card" aria-labelledby="results-heading">
+          <div class="card-heading">
+            <span class="section-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg></span>
+            <h2 id="results-heading">Results</h2>
+          </div>
+          <ul id="results" class="summary-list"></ul>
+        </section>
+        <section class="card record-card share-card" aria-labelledby="share-heading">
+          <div class="card-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg></span>
+            <h2 id="share-heading">SMART Health Link</h2>
+          </div>
+          <p class="share-copy">Create a link to your encrypted summary and scan its QR code with a compatible viewer.</p>
+          <p><button id="share" type="button">Create health link</button></p>
+          <p id="share-status" class="muted" role="status" aria-live="polite"></p>
+          <textarea id="share-link" aria-label="SMART Health Link address" hidden readonly></textarea>
+          <p id="qr" aria-label="QR code for the SMART Health Link"></p>
+        </section>
+      </div>
+
+      <p class="signout-row"><a href="./" id="sign-out">Sign out</a></p>
     </section>
 
-    <p id="error" class="error" hidden></p>
+    <p id="error" class="error" role="alert" hidden></p>
   </main>
   <script>
     var params = new URLSearchParams(location.search);
