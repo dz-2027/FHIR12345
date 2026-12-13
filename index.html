@@ -68,6 +68,21 @@
     textarea { display: block; width: 100%; min-height: 5.5rem; padding: .75rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); background: #fff; font: inherit; overflow-wrap: anywhere; }
     #qr { display: none; width: fit-content; max-width: 100%; margin: 1rem 0 0; padding: .75rem; border: 1px solid var(--line); border-radius: .75rem; background: white; }
     #qr img, #qr canvas { max-width: 100%; height: auto; }
+    .graph-card { grid-column: 1 / -1; }
+    .graph-intro { margin: -.25rem 0 1rem; color: var(--muted); }
+    .graph-series-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .85rem; }
+    .graph-series { min-width: 0; padding: .85rem; border: 1px solid var(--line); border-radius: .8rem; background: #fbfdfd; }
+    .graph-series h3 { margin: 0; color: var(--ink); font-size: 1rem; }
+    .graph-series-meta { margin: .15rem 0 .5rem; color: var(--muted); font-size: .9rem; }
+    .observation-chart { display: block; width: 100%; height: auto; overflow: visible; }
+    .observation-chart text { fill: #425866; font-family: inherit; font-size: 11px; }
+    .observation-chart .chart-grid { stroke: #dfe8eb; stroke-width: 1; }
+    .observation-chart .chart-axis { stroke: #8ba0aa; stroke-width: 1.2; }
+    .observation-chart .chart-line { fill: none; stroke: #087b76; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .observation-chart .chart-point { fill: #fff; stroke: #087b76; stroke-width: 3; }
+    .chart-readings { margin: .6rem 0 0; padding-left: 1.25rem; color: var(--muted); font-size: .9rem; }
+    .chart-readings li { margin: .2rem 0; }
+    .graph-empty { margin: 0; padding: .9rem 1rem; border: 1px dashed #9bb5bc; border-radius: .75rem; color: var(--muted); background: #f8fbfc; }
     .signout-row { padding: .25rem .2rem; }
     [hidden] { display: none !important; }
     @media (max-width: 42rem) {
@@ -158,6 +173,14 @@
           </div>
           <ul id="results" class="summary-list"></ul>
         </section>
+        <section class="card record-card graph-card" aria-labelledby="graph-heading">
+          <div class="card-heading">
+            <span class="section-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg></span>
+            <h2 id="graph-heading">Health trends</h2>
+          </div>
+          <p class="graph-intro">Dated numeric measurements from your available results, shown by measurement and unit.</p>
+          <div id="health-graph" class="graph-series-grid" aria-live="polite"></div>
+        </section>
         <section class="card record-card share-card" aria-labelledby="share-heading">
           <div class="card-heading">
             <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg></span>
@@ -247,6 +270,145 @@
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
+      renderHealthGraph(data.results);
+    }
+
+    // This function reads Observation.code, valueQuantity, component.valueQuantity,
+    // effectiveDateTime/issued, and units, then shows separate accessible trends for available numeric results.
+    function renderHealthGraph(observations) {
+      var host = document.getElementById("health-graph");
+      host.textContent = "";
+      var groups = {};
+      var series = [];
+
+      // This helper reads a measurement code, quantity, and available date to collect one chart point.
+      function addReading(codeable, quantity, date) {
+        if (!quantity || quantity.value === undefined || quantity.value === null || !date) return;
+        var value = Number(quantity.value);
+        var timestamp = Date.parse(date);
+        if (!isFinite(value) || !isFinite(timestamp)) return;
+
+        var codings = codeable && Array.isArray(codeable.coding) ? codeable.coding : [];
+        var coding = codings.filter(function (item) { return item && (item.code || item.display); })[0];
+        var label = (coding && (coding.display || coding.code)) || (codeable && codeable.text) || "Measurement";
+        var code = (coding && coding.code) || label;
+        var unit = quantity.unit || quantity.code || "Unit not recorded";
+        var key = code + "|" + unit;
+        if (!groups[key]) {
+          groups[key] = { label: label, unit: unit, readings: [], seen: {} };
+          series.push(groups[key]);
+        }
+        var readingKey = timestamp + "|" + value;
+        if (groups[key].seen[readingKey]) return;
+        groups[key].seen[readingKey] = true;
+        groups[key].readings.push({ value: value, timestamp: timestamp, date: date });
+      }
+
+      observations.forEach(function (observation) {
+        var date = observation.effectiveDateTime || observation.issued
+          || (observation.effectivePeriod && observation.effectivePeriod.start) || "";
+        if (observation.valueQuantity) addReading(observation.code, observation.valueQuantity, date);
+        (Array.isArray(observation.component) ? observation.component : []).forEach(function (component) {
+          if (component.valueQuantity) addReading(component.code, component.valueQuantity, date);
+        });
+      });
+
+      if (!series.length) {
+        var empty = document.createElement("p");
+        empty.className = "graph-empty";
+        empty.textContent = "No dated numeric observations are available to graph yet.";
+        host.appendChild(empty);
+        return;
+      }
+
+      series.forEach(function (item) {
+        item.readings.sort(function (a, b) { return a.timestamp - b.timestamp; });
+        var card = document.createElement("article");
+        card.className = "graph-series";
+        var heading = document.createElement("h3");
+        heading.textContent = item.label;
+        card.appendChild(heading);
+        var meta = document.createElement("p");
+        meta.className = "graph-series-meta";
+        meta.textContent = item.readings.length + (item.readings.length === 1 ? " dated result · " : " dated results · ") + item.unit;
+        card.appendChild(meta);
+
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 480 180");
+        svg.setAttribute("class", "observation-chart");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", item.label + " trend in " + item.unit);
+        card.appendChild(svg);
+
+        // This helper creates labeled SVG chart elements from the collected Observation values.
+        function addSvg(tag, attributes, text) {
+          var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          Object.keys(attributes).forEach(function (name) { node.setAttribute(name, attributes[name]); });
+          if (text) node.textContent = text;
+          svg.appendChild(node);
+          return node;
+        }
+
+        var readings = item.readings;
+        var min = Math.min.apply(null, readings.map(function (point) { return point.value; }));
+        var max = Math.max.apply(null, readings.map(function (point) { return point.value; }));
+        var padding = max === min ? Math.max(Math.abs(max) * 0.1, 1) : (max - min) * 0.1;
+        min -= padding;
+        max += padding;
+        var left = 48, right = 462, top = 18, bottom = 138;
+        for (var tick = 0; tick < 4; tick += 1) {
+          var y = top + (bottom - top) * tick / 3;
+          var tickValue = max - (max - min) * tick / 3;
+          addSvg("line", { x1: left, y1: y, x2: right, y2: y, "class": "chart-grid" });
+          addSvg("text", { x: left - 7, y: y + 4, "text-anchor": "end" }, String(Math.round(tickValue * 100) / 100));
+        }
+        addSvg("line", { x1: left, y1: top, x2: left, y2: bottom, "class": "chart-axis" });
+        addSvg("line", { x1: left, y1: bottom, x2: right, y2: bottom, "class": "chart-axis" });
+
+        var firstTime = readings[0].timestamp;
+        var lastTime = readings[readings.length - 1].timestamp;
+        var points = readings.map(function (point) {
+          var x = firstTime === lastTime ? (left + right) / 2
+            : left + (point.timestamp - firstTime) / (lastTime - firstTime) * (right - left);
+          var y = bottom - (point.value - min) / (max - min) * (bottom - top);
+          return { x: x, y: y, point: point };
+        });
+        if (points.length > 1) {
+          var path = points.map(function (point, index) {
+            return (index === 0 ? "M " : "L ") + point.x.toFixed(1) + " " + point.y.toFixed(1);
+          }).join(" ");
+          addSvg("path", { d: path, "class": "chart-line" });
+        }
+        points.forEach(function (point) {
+          var marker = addSvg("circle", { cx: point.x, cy: point.y, r: 4.5, "class": "chart-point" });
+          var title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+          title.textContent = new Date(point.point.timestamp).toLocaleDateString()
+            + ": " + point.point.value + " " + item.unit;
+          marker.appendChild(title);
+        });
+        addSvg("text", { x: left, y: 160, "text-anchor": "start" },
+          new Date(firstTime).toLocaleDateString(undefined, { month: "short", day: "numeric" }));
+        if (firstTime !== lastTime) {
+          addSvg("text", { x: right, y: 160, "text-anchor": "end" },
+            new Date(lastTime).toLocaleDateString(undefined, { month: "short", day: "numeric" }));
+        }
+        var readingList = document.createElement("ol");
+        readingList.className = "chart-readings";
+        readings.slice(-5).reverse().forEach(function (point) {
+          var row = document.createElement("li");
+          row.textContent = new Date(point.timestamp).toLocaleDateString()
+            + ": " + point.value + " " + item.unit;
+          readingList.appendChild(row);
+        });
+        card.appendChild(readingList);
+        if (readings.length === 1) {
+          var note = document.createElement("p");
+          note.className = "graph-series-meta";
+          note.textContent = "One reading is available; more dated results are needed to show a trend.";
+          card.appendChild(note);
+        }
+        host.appendChild(card);
+      });
     }
 
     function fillList(id, items, label) {
