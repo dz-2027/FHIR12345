@@ -5,12 +5,86 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <meta name="theme-color" content="#eef7f6">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173345;
+      --muted: #4f6878;
+      --teal: #087a75;
+      --teal-dark: #075b58;
+      --line: #d5e5e6;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #eef7f6;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { display: grid; min-height: 100vh; margin: 0; padding: 1.25rem; place-items: center; background: radial-gradient(ellipse at 15% 12%, #d9f0eb 0, transparent 42%), radial-gradient(ellipse at 90% 85%, #e2edf8 0, transparent 35%), #f5f9fa; }
+    .launch-shell { width: min(100%, 48rem); }
+    .welcome-panel { position: relative; overflow: hidden; padding: clamp(1.35rem, 5vw, 3rem); border: 1px solid rgba(193, 218, 220, .9); border-radius: 1.5rem; background: rgba(255, 255, 255, .94); box-shadow: 0 24px 70px rgba(29, 68, 82, .12); }
+    .welcome-panel::after { position: absolute; top: -5rem; right: -4rem; width: 14rem; height: 14rem; border: 1.5rem solid rgba(19, 133, 124, .06); border-radius: 50%; content: ""; pointer-events: none; }
+    .brand-row { position: relative; z-index: 1; display: flex; align-items: center; gap: .9rem; margin-bottom: 2rem; }
+    .brand-mark { display: grid; width: 3.3rem; height: 3.3rem; place-items: center; border-radius: 1rem; color: white; background: linear-gradient(145deg, #15938b, #315f89); box-shadow: 0 9px 20px rgba(8, 122, 117, .2); }
+    .brand-name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 750; }
+    .eyebrow { margin: 0 0 .45rem; color: var(--teal-dark); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { position: relative; z-index: 1; max-width: 14ch; margin: 0; color: var(--ink); font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.08; letter-spacing: -.045em; }
+    .intro { position: relative; z-index: 1; max-width: 60ch; margin: 1rem 0 1.5rem; color: var(--muted); font-size: 1.08rem; }
+    .secure-note { display: flex; align-items: flex-start; gap: .75rem; margin: 1.4rem 0; padding: .85rem 1rem; border: 1px solid #cde4dc; border-radius: .85rem; color: #254f48; background: #eff8f3; }
+    .secure-note svg { flex: 0 0 auto; margin-top: .15rem; }
+    .connection { display: flex; align-items: center; gap: .7rem; margin: 1.5rem 0; color: var(--teal-dark); font-weight: 700; }
+    .spinner { width: 1.15rem; height: 1.15rem; border: 2px solid #b8d8d5; border-top-color: var(--teal); border-radius: 50%; animation: turn .9s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+    .steps li { min-height: 5.5rem; padding: .8rem; border: 1px solid var(--line); border-radius: .85rem; color: var(--muted); background: #fbfdfd; font-size: .9rem; }
+    .step-number { display: grid; width: 1.6rem; height: 1.6rem; margin-bottom: .45rem; place-items: center; border-radius: 50%; color: var(--teal-dark); background: #e3f2ef; font-size: .8rem; font-weight: 800; }
+    #error { position: relative; z-index: 1; margin: 1rem 0 0; color: #842b35; }
+    .noscript { margin-top: 1.25rem; color: var(--muted); }
+    @media (max-width: 34rem) {
+      body { padding: .7rem; }
+      .welcome-panel { border-radius: 1.1rem; }
+      .brand-row { margin-bottom: 1.4rem; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; }
+    }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+  <main class="launch-shell">
+    <section class="welcome-panel" aria-labelledby="welcome-title">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="29" height="29" fill="none">
+            <path d="M16 5v22M5 16h22" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="12.5" stroke="currentColor" stroke-width="1.5" opacity=".8"/>
+          </svg>
+        </span>
+        <p class="brand-name">Patient Health Summary</p>
+      </div>
+
+      <p class="eyebrow">A private place for your health information</p>
+      <h1 id="welcome-title">Welcome. Let’s get you signed in.</h1>
+      <p class="intro">You’ll sign in securely through the SMART sandbox, then return here to view your patient summary.</p>
+
+      <div class="secure-note">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
+        <span>Your sign-in is handled by the SMART sandbox. This app does not ask you to announce personal details on this page.</span>
+      </div>
+
+      <p class="connection" role="status"><span class="spinner" aria-hidden="true"></span><span>Connecting to secure sign-in…</span></p>
+
+      <ol class="steps" aria-label="What happens next">
+        <li><span class="step-number">1</span>Choose the patient in the sandbox.</li>
+        <li><span class="step-number">2</span>Return here after signing in.</li>
+        <li><span class="step-number">3</span>View your health summary.</li>
+      </ol>
+
+      <p id="error" role="alert"></p>
+      <noscript><p class="noscript">JavaScript is required to start SMART sign-in. Please enable it and reload this page.</p></noscript>
+    </section>
   </main>
   <script>
     // Patient standalone against the SMART Health IT R4 sandbox.
