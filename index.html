@@ -66,7 +66,7 @@
     .identity-icon { display: grid; place-items: center; flex: 0 0 3rem; width: 3rem; height: 3rem; color: var(--teal-dark); background: var(--teal-soft); border-radius: .9rem; }
     .identity-copy { min-width: 0; }
     .identity-copy h2, .card-heading h2 { margin: 0; color: var(--ink); font-size: 1.1rem; letter-spacing: -.01em; }
-    .patient-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin: .7rem 0 0; }
+    .patient-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin: .7rem 0 0; }
     .patient-detail { min-width: 0; padding: .65rem .75rem; border: 1px solid #d9eee5; border-radius: .65rem; background: rgba(255, 255, 255, .8); }
     .patient-detail dt { color: #4c596e; font-size: .82rem; font-weight: 700; }
     .patient-detail dd { margin: .15rem 0 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
@@ -146,6 +146,23 @@
     .demo-placeholder-list li:first-child { padding-top: 0; border-top: 0; }
     .demo-card .demo-subheading { margin: .9rem 0 .35rem; color: #334b5b; font-size: .92rem; }
     .demo-card .demo-warning { display: flex; gap: .5rem; align-items: flex-start; margin: .75rem 0 0; padding: .65rem .75rem; border-radius: .6rem; color: #624d1e; background: #fff7e6; font-size: .86rem; }
+    .demo-feature-nav { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; }
+    .demo-feature-nav a { display: inline-flex; min-height: 2.35rem; align-items: center; padding: .35rem .7rem; border: 1px solid #d8e7df; border-radius: 999px; color: var(--teal-dark); background: #fff; font-size: .86rem; text-decoration: none; }
+    .demo-kv { display: grid; grid-template-columns: minmax(8rem, .85fr) 1.15fr; gap: .42rem .7rem; margin: 0; font-size: .91rem; }
+    .demo-kv dt { color: #334b5b; font-weight: 700; }
+    .demo-kv dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    .demo-data-list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+    .demo-data-list li { display: flex; justify-content: space-between; gap: .75rem; padding: .55rem .65rem; border: 1px solid #eee6de; border-radius: .55rem; background: #fffdfb; }
+    .demo-data-list strong { color: #334b5b; }
+    .demo-data-list span { color: var(--muted); text-align: right; }
+    .demo-alert { margin: .7rem 0 0; padding: .75rem; border-left: .25rem solid #d99037; border-radius: .55rem; color: #624d1e; background: #fff7e6; font-size: .9rem; }
+    .demo-checks { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+    .demo-checks label { display: flex; align-items: flex-start; gap: .55rem; color: #405967; }
+    .demo-checks input { margin-top: .3rem; accent-color: var(--teal); }
+    .demo-qr-preview { display: grid; width: 9rem; height: 9rem; margin: .75rem 0; place-items: center; border: .7rem solid #fff; outline: 1px solid #d8e7df; border-radius: .5rem; color: var(--muted); background: repeating-conic-gradient(#294354 0% 25%, #fff 0% 50%) 50% / 1.15rem 1.15rem; }
+    .demo-qr-preview span { padding: .35rem; border-radius: .3rem; color: #243149; background: rgba(255,255,255,.94); font-size: .75rem; font-weight: 800; text-align: center; }
+    .demo-inline-note { color: var(--muted); font-size: .88rem; }
+
     @media (max-width: 42rem) {
       .demo-grid { grid-template-columns: 1fr; }
       .demo-fields { grid-template-columns: 1fr; gap: 0; }
@@ -222,6 +239,8 @@
               <div class="patient-detail"><dt>Gender</dt><dd id="patient-gender">Loading…</dd></div>
               <div class="patient-detail"><dt>Birth date</dt><dd id="patient-birth-date">Loading…</dd></div>
               <div class="patient-detail"><dt>Age</dt><dd id="patient-age">Loading…</dd></div>
+              <div class="patient-detail"><dt>Blood type</dt><dd id="patient-blood-type">Loading…</dd></div>
+              <div class="patient-detail"><dt>Preferred language</dt><dd id="patient-language">Loading…</dd></div>
             </dl>
           </div>
         </div>
@@ -298,92 +317,111 @@
 
       <section id="demo-features" class="demo-area" aria-labelledby="demo-features-heading">
         <header class="demo-area-header">
-          <p class="eyebrow">Static preview</p>
+          <p class="eyebrow">Static demo preview</p>
           <h2 id="demo-features-heading">More ways to manage your care</h2>
-          <p>These cards show a possible future layout. They do not connect to a clinic, save entries, send messages, or display real records.</p>
+          <p>These screens illustrate possible features only. They are not connected to your record. Fields are disabled; nothing is collected, saved, sent, or used to trigger reminders or alerts.</p>
         </header>
+        <nav class="demo-feature-nav" aria-label="Demo feature navigation">
+          <a href="#personal-demo">Personal info</a><a href="#care-team-demo">Care team</a>
+          <a href="#medication-demo">Medications</a><a href="#metrics-demo">Health metrics</a>
+          <a href="#appointments-demo">Appointments</a><a href="#assistant-demo">Health assistant</a>
+          <a href="#prevention-demo">Preventive care</a><a href="#checkin-demo">Check-in QR</a>
+          <a href="#notes-demo">Notes & messages</a><a href="#documents-demo">Documents</a>
+          <a href="#insurance-demo">Insurance</a><a href="#expenses-demo">Expenses</a>
+        </nav>
         <div class="demo-grid">
-          <article id="checkin-demo" class="card demo-card" aria-labelledby="checkin-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="m17 9 1.5 1.5L21 8"/></svg></span>
-              <h3 id="checkin-heading">Patient check-in</h3><span class="demo-badge">Demo only</span>
-            </div>
-            <p class="demo-note">A preview of private check-in fields. Entries are disabled and are not saved.</p>
+          <article id="personal-demo" class="card demo-card" aria-labelledby="personal-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h3 id="personal-heading">Personal information</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">Profile and emergency contact preview. All fields are disabled and blank.</p>
             <div class="demo-fields">
-              <label>Full name<input type="text" placeholder="Demo field" disabled></label>
-              <label>Date of birth<input type="text" placeholder="Demo field" disabled></label>
-              <label>Phone or email<input type="text" placeholder="Demo field" disabled></label>
-              <label>Preferred name<input type="text" placeholder="Demo field" disabled></label>
+              <label>Full name<input type="text" placeholder="Not connected" disabled></label><label>Date of birth<input type="text" placeholder="Not connected" disabled></label>
+              <label>Phone or email<input type="text" placeholder="Not connected" disabled></label><label>Blood type<input type="text" placeholder="Not connected" disabled></label>
+              <label>Emergency contact<input type="text" placeholder="Not connected" disabled></label><label>Relationship<input type="text" placeholder="Not connected" disabled></label>
+              <label>Emergency contact phone<input type="text" placeholder="Not connected" disabled></label>
             </div>
+            <h4 class="demo-subheading">Health background</h4>
+            <dl class="demo-kv"><dt>Allergies & sensitivities</dt><dd>Not connected</dd><dt>Existing conditions</dt><dd>Not connected</dd><dt>Past surgeries & procedures</dt><dd>Not connected</dd><dt>Family medical history</dt><dd>Not connected</dd></dl>
+            <p class="demo-alert"><strong>Clinical verification preview:</strong> changes would be flagged for review. This demo cannot submit updates.</p>
           </article>
 
-          <article id="doctor-notes-demo" class="card demo-card" aria-labelledby="doctor-notes-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span>
-              <h3 id="doctor-notes-heading">Visit notes</h3><span class="demo-badge">Demo only</span>
+          <article id="care-team-demo" class="card demo-card" aria-labelledby="care-team-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0 1 14 0m1-14a4 4 0 0 1 0 8m2 2a6 6 0 0 1 3 5"/></svg></span><h3 id="care-team-heading">Care team & preferences</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">Provider, pharmacy, language, and accessibility details are not connected.</p>
+            <div class="demo-fields">
+              <label>Primary care physician<input type="text" placeholder="Not connected" disabled></label><label>Specialists<input type="text" placeholder="Not connected" disabled></label>
+              <label>Preferred pharmacy<input type="text" placeholder="Not connected" disabled></label><label>Preferred language<input type="text" placeholder="Not connected" disabled></label>
             </div>
-            <p class="demo-note">A notes area for a clinician visit. No clinician account or note storage is connected.</p>
-            <label>Clinician notes<textarea disabled placeholder="Notes would appear here in a connected system"></textarea></label>
+            <label>Accessibility requirements<textarea disabled placeholder="Not connected"></textarea></label>
           </article>
 
-          <article id="questions-demo" class="card demo-card" aria-labelledby="questions-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3m.1 4h.01"/></svg></span>
-              <h3 id="questions-heading">Questions for your care team</h3><span class="demo-badge">Demo only</span>
-            </div>
-            <p class="demo-note">A preview of a visit-question list. It cannot be saved or shared with a care team.</p>
-            <label>Your questions<textarea disabled placeholder="Your questions would appear here"></textarea></label>
+          <article id="medication-demo" class="card demo-card" aria-labelledby="medication-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m10.5 3.5 10 10a4.24 4.24 0 0 1-6 6l-10-10a4.24 4.24 0 0 1 6-6Z"/><path d="m8 16 8-8"/></svg></span><h3 id="medication-heading">Medication management</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">Medication details, refill reminders, and dose notifications are not connected or active.</p>
+            <h4 class="demo-subheading">Current medication details</h4>
+            <dl class="demo-kv"><dt>Medication name</dt><dd>Not connected</dd><dt>Dosage & frequency</dt><dd>Not connected</dd><dt>Prescribing doctor</dt><dd>Not connected</dd><dt>Start & end dates</dt><dd>Not connected</dd><dt>Pharmacy</dt><dd>Not connected</dd></dl>
+            <h4 class="demo-subheading">Past medications</h4><p class="demo-note">Past medication history is not connected.</p>
+            <ul class="demo-checks"><li><label><input type="checkbox" disabled> Refill reminder preview</label></li><li><label><input type="checkbox" disabled> Upcoming dose notification preview</label></li></ul>
+            <h4 class="demo-subheading">Medication safety</h4>
+            <dl class="demo-kv"><dt>Medication allergies</dt><dd>Not connected</dd><dt>Adverse reactions</dt><dd>Not connected</dd></dl>
+            <label>Report a side effect<textarea disabled placeholder="Side effect reporting is not connected"></textarea></label>
           </article>
 
-          <article id="chat-demo" class="card demo-card" aria-labelledby="chat-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span>
-              <h3 id="chat-heading">Messages</h3><span class="demo-badge">Demo only</span>
-            </div>
-            <p class="demo-note">Secure messaging is not connected. Do not enter personal health information here.</p>
-            <label>Message<textarea disabled placeholder="Messaging is unavailable in this demo"></textarea></label>
-            <button type="button" disabled>Send message</button>
-          </article>
-
-          <article id="documents-demo" class="card demo-card" aria-labelledby="documents-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span>
-              <h3 id="documents-heading">Health documents</h3><span class="demo-badge">Demo only</span>
-            </div>
-            <p class="demo-note">A preview of where connected documents could be listed.</p>
-            <ul class="demo-placeholder-list"><li>No document service is connected in this demo.</li></ul>
+          <article id="metrics-demo" class="card demo-card" aria-labelledby="metrics-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg></span><h3 id="metrics-heading">Health metrics & alerts</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">Possible measures only. This preview does not read additional measurements or evaluate results.</p>
+            <ul class="demo-data-list"><li><strong>Blood pressure</strong><span>No demo data</span></li><li><strong>Heart rate</strong><span>No demo data</span></li><li><strong>Weight & BMI</strong><span>No demo data</span></li><li><strong>Blood glucose</strong><span>No demo data</span></li><li><strong>Oxygen saturation</strong><span>No demo data</span></li><li><strong>Temperature</strong><span>No demo data</span></li><li><strong>Sleep patterns</strong><span>No demo data</span></li><li><strong>Physical activity</strong><span>No demo data</span></li><li><strong>Pain levels</strong><span>No demo data</span></li><li><strong>Mood & well-being</strong><span>No demo data</span></li></ul>
+            <p class="demo-alert"><strong>Alert preview:</strong> a connected service could flag readings needing attention. No alerts are evaluated or sent.</p>
           </article>
 
           <article id="appointments-demo" class="card demo-card" aria-labelledby="appointments-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span>
-              <h3 id="appointments-heading">Appointments</h3><span class="demo-badge">Demo only</span>
-            </div>
-            <p class="demo-note">A preview of appointment details and visit preparation. No appointment data is connected.</p>
-            <h4 class="demo-subheading">Upcoming</h4>
-            <dl class="demo-details">
-              <dt>Doctor & specialty</dt><dd>Not connected</dd>
-              <dt>Location & time</dt><dd>Not connected</dd>
-              <dt>Arrival time</dt><dd>Not connected</dd>
-              <dt>How to prepare</dt><dd>Not connected</dd>
-            </dl>
-            <h4 class="demo-subheading">Past visits</h4>
-            <p class="demo-note">Past appointment history is not connected.</p>
-            <label>Questions for this visit<textarea disabled placeholder="Questions would appear here"></textarea></label>
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span><h3 id="appointments-heading">Appointments</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">No appointment data is connected to a scheduling service.</p>
+            <h4 class="demo-subheading">Upcoming appointment</h4>
+            <dl class="demo-kv"><dt>Doctor name & photo</dt><dd>Not connected</dd><dt>Specialty & designation</dt><dd>Not connected</dd><dt>Hospital or clinic</dt><dd>Not connected</dd><dt>Department & address</dt><dd>Not connected</dd><dt>Date & time</dt><dd>Not connected</dd><dt>Recommended arrival</dt><dd>Not connected</dd><dt>Preparation instructions</dt><dd>Not connected</dd><dt>Required records or tests</dt><dd>Not connected</dd><dt>Status</dt><dd>Not connected</dd><dt>Follow-up</dt><dd>Not connected</dd></dl>
+            <label>Questions for the doctor<textarea disabled placeholder="Questions are not saved or sent"></textarea></label>
+            <h4 class="demo-subheading">Past appointments</h4><p class="demo-note">Past visit history is not connected.</p>
+          </article>
+
+          <article id="assistant-demo" class="card demo-card" aria-labelledby="assistant-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/><circle cx="12" cy="12" r="5"/></svg></span><h3 id="assistant-heading">Health assistant</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">No assistant or clinical guidance is connected.</p><label>What would you like help with?<textarea disabled placeholder="Assistant is not connected"></textarea></label><button type="button" disabled>Ask assistant</button>
+            <p class="demo-warning">This demo does not provide medical advice or emergency assistance.</p>
+          </article>
+
+          <article id="prevention-demo" class="card demo-card" aria-labelledby="prevention-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span><h3 id="prevention-heading">Preventive care checklist</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">This sample checklist is not personalized to patient history or care recommendations.</p>
+            <ul class="demo-checks"><li><label><input type="checkbox" disabled> Screening review</label></li><li><label><input type="checkbox" disabled> Vaccination review</label></li><li><label><input type="checkbox" disabled> Wellness visit</label></li><li><label><input type="checkbox" disabled> Discuss questions with care team</label></li></ul>
+          </article>
+
+          <article id="checkin-demo" class="card demo-card" aria-labelledby="checkin-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14v2M14 18h2M18 18h2v2h-2z"/></svg></span><h3 id="checkin-heading">Check-in QR</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">This decorative QR preview is not scannable and cannot register a visit.</p><div class="demo-qr-preview" role="img" aria-label="Decorative, non-scannable QR code preview"><span>DEMO<br>NOT SCANNABLE</span></div>
+            <p class="demo-inline-note">A real check-in would need a connected clinic system.</p>
+          </article>
+
+          <article id="notes-demo" class="card demo-card" aria-labelledby="notes-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><h3 id="notes-heading">Notes, questions & messages</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">These controls do not create clinician notes, save questions, or send messages.</p>
+            <label>Doctor visit notes<textarea disabled placeholder="Clinician notes are not connected"></textarea></label>
+            <label>Questions for your care team<textarea disabled placeholder="Questions are not saved"></textarea></label>
+            <label>Message<textarea disabled placeholder="Secure messaging is not connected"></textarea></label><button type="button" disabled>Send message</button>
+          </article>
+
+          <article id="documents-demo" class="card demo-card" aria-labelledby="documents-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span><h3 id="documents-heading">Health documents</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">No documents are retrieved or stored by this preview.</p>
+            <ul class="demo-data-list"><li><strong>Required records</strong><span>Not connected</span></li><li><strong>Test results</strong><span>Not connected</span></li><li><strong>Uploaded files</strong><span>Unavailable</span></li></ul>
           </article>
 
           <article id="insurance-demo" class="card demo-card" aria-labelledby="insurance-heading">
-            <div class="demo-card-heading">
-              <span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12h6M12 9v6"/></svg></span>
-              <h3 id="insurance-heading">Insurance</h3><span class="demo-badge">Demo only</span>
-            </div>
-            <p class="demo-note">A preview of insurance details. No insurance information is retrieved or stored.</p>
-            <dl class="demo-details">
-              <dt>Plan</dt><dd>Not connected</dd>
-              <dt>Member ID</dt><dd>Not connected</dd>
-              <dt>Coverage dates</dt><dd>Not connected</dd>
-              <dt>Support contact</dt><dd>Not connected</dd>
-            </dl>
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12h6M12 9v6"/></svg></span><h3 id="insurance-heading">Insurance</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">No insurance data is retrieved, displayed, or stored.</p><dl class="demo-kv"><dt>Plan</dt><dd>Not connected</dd><dt>Member ID</dt><dd>Not connected</dd><dt>Coverage dates</dt><dd>Not connected</dd><dt>Support contact</dt><dd>Not connected</dd></dl>
+          </article>
+
+          <article id="expenses-demo" class="card demo-card" aria-labelledby="expenses-heading">
+            <div class="demo-card-heading"><span class="demo-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2M8 17h2"/></svg></span><h3 id="expenses-heading">Medical expenses</h3><span class="demo-badge">Demo only</span></div>
+            <p class="demo-note">Bill and payment tracking is only shown as a layout preview.</p><div class="demo-fields"><label>Medical bill<input type="text" placeholder="Not connected" disabled></label><label>Payment status<input type="text" placeholder="Not connected" disabled></label><label>Amount due<input type="text" placeholder="Not connected" disabled></label><label>Due date<input type="text" placeholder="Not connected" disabled></label></div>
           </article>
         </div>
       </section>
@@ -457,12 +495,40 @@
       document.getElementById("patient-gender").textContent = patient.gender || "Not recorded";
       document.getElementById("patient-birth-date").textContent = patient.birthDate || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(patient.birthDate);
+      document.getElementById("patient-language").textContent = preferredLanguage(patient);
+      document.getElementById("patient-blood-type").textContent = bloodTypeFromObservations(data.results);
       fillList("problems", data.problems, function (item) { return codeText(item.code); });
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
       fillList("results", data.results, resultLine);
       renderHealthGraph(data.results);
+    }
+
+    // This function reads Patient.communication.language and preferred, then shows the
+    // preferred language (or the first listed language) beside the patient's other details.
+    function preferredLanguage(patient) {
+      var languages = Array.isArray(patient.communication) ? patient.communication : [];
+      var preferred = languages.filter(function (item) { return item && item.preferred === true; })[0] || languages[0];
+      return preferred && preferred.language ? codeText(preferred.language) || "Not recorded" : "Not recorded";
+    }
+
+    // This function reads existing Observation.code and valueCodeableConcept/valueString fields
+    // for common ABO and Rh blood type codes, then shows the latest recorded blood type or a fallback.
+    function bloodTypeFromObservations(observations) {
+      var codes = ["882-1", "883-9"];
+      var matches = (observations || []).filter(function (observation) {
+        var codings = observation && observation.code && Array.isArray(observation.code.coding)
+          ? observation.code.coding : [];
+        return codings.some(function (coding) { return codes.indexOf(coding.code) !== -1; });
+      }).sort(function (a, b) {
+        return Date.parse(observationDate(b) || 0) - Date.parse(observationDate(a) || 0);
+      });
+      var latest = matches[0];
+      if (!latest) return "Not recorded";
+      if (latest.valueCodeableConcept) return codeText(latest.valueCodeableConcept) || "Not recorded";
+      if (latest.valueString) return latest.valueString;
+      return "Not recorded";
     }
 
     // This function reads Observation.code, valueQuantity, component.valueQuantity,
