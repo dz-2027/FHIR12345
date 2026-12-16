@@ -252,7 +252,9 @@
         <a href="#allergies-card">Allergies</a>
         <a href="#medications-card">Medications</a>
         <a href="#immunizations-card">Immunizations</a>
-        <a href="#results-card">Results</a>
+        <a href="#results-vitals-card">Vitals &amp; measurements</a>
+        <a href="#results-labs-card">Lab results</a>
+        <a href="#results-other-card">Other observations</a>
         <a href="#health-trends-card">Health trends</a>
         <a href="#share-card">Health link</a>
         <a href="#demo-features">Demo features</a>
@@ -287,12 +289,26 @@
           </div>
           <ul id="immunizations" class="summary-list"></ul>
         </section>
-        <section id="results-card" class="card record-card" aria-labelledby="results-heading">
+        <section id="results-vitals-card" class="card record-card" aria-labelledby="results-vitals-heading">
           <div class="card-heading">
-            <span class="section-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-7"/></svg></span>
-            <h2 id="results-heading">Results</h2>
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg></span>
+            <h2 id="results-vitals-heading">Vitals &amp; measurements</h2>
           </div>
-          <ul id="results" class="summary-list"></ul>
+          <ul id="vitals-results" class="summary-list"></ul>
+        </section>
+        <section id="results-labs-card" class="card record-card" aria-labelledby="results-labs-heading">
+          <div class="card-heading">
+            <span class="section-icon blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/></svg></span>
+            <h2 id="results-labs-heading">Lab results</h2>
+          </div>
+          <ul id="lab-results" class="summary-list"></ul>
+        </section>
+        <section id="results-other-card" class="card record-card" aria-labelledby="results-other-heading">
+          <div class="card-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/></svg></span>
+            <h2 id="results-other-heading">Other observations</h2>
+          </div>
+          <ul id="other-results" class="summary-list"></ul>
         </section>
         <section id="health-trends-card" class="card record-card graph-card" aria-labelledby="graph-heading">
           <div class="card-heading">
@@ -501,7 +517,10 @@
       fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
       fillList("medications", data.medications, medicationName);
       fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
+      var resultGroups = categorizeObservationResults(data.results);
+      fillList("vitals-results", resultGroups.vitals, resultLine);
+      fillList("lab-results", resultGroups.labs, resultLine);
+      fillList("other-results", resultGroups.other, resultLine);
       renderHealthGraph(data.results);
     }
 
@@ -812,14 +831,65 @@
         || "Medication";
     }
 
+    // This function reads each Observation.category and code to group the signed-in patient's results
+    // as vitals, lab results, or other observations, while keeping every item visible.
+    function categorizeObservationResults(observations) {
+      var groups = { vitals: [], labs: [], other: [] };
+      (observations || []).forEach(function (observation) {
+        if (hasObservationCategory(observation, "laboratory")) {
+          groups.labs.push(observation);
+        } else if (hasObservationCategory(observation, "vital-signs") || isKnownVitalCode(observation)) {
+          groups.vitals.push(observation);
+        } else {
+          groups.other.push(observation);
+        }
+      });
+      return groups;
+    }
+
+    // This function reads Observation.category.coding and checks the FHIR category
+    // so the patient sees lab and vital observations in their matching tiles.
+    function hasObservationCategory(observation, categoryCode) {
+      var categories = observation && Array.isArray(observation.category) ? observation.category : [];
+      return categories.some(function (category) {
+        var codings = category && Array.isArray(category.coding) ? category.coding : [];
+        return codings.some(function (coding) { return coding.code === categoryCode; });
+      });
+    }
+
+    // This function reads Observation.code.coding for common vital-sign and measurement LOINC codes
+    // when the sandbox does not provide an Observation.category.
+    function isKnownVitalCode(observation) {
+      var codes = ["8302-2", "29463-7", "39156-5", "85354-9", "8480-6", "8462-4", "8867-4", "8310-5", "2708-6"];
+      var codings = observation && observation.code && Array.isArray(observation.code.coding)
+        ? observation.code.coding : [];
+      return codings.some(function (coding) { return codes.indexOf(coding.code) !== -1; });
+    }
+
+    // This function reads valueQuantity.value and its unit and trims excessive decimal places
+    // so the patient can scan result lists more easily without changing stored data.
+    function formatQuantity(quantity) {
+      if (!quantity || quantity.value === undefined || quantity.value === null) return "";
+      var numericValue = Number(quantity.value);
+      var valueText = isFinite(numericValue) ? String(Number(numericValue.toFixed(2))) : String(quantity.value);
+      var unit = quantity.unit || quantity.code || "";
+      return valueText + (unit ? " " + unit : "");
+    }
+
     function resultLine(resource) {
       var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
+      if (resource.valueQuantity && resource.valueQuantity.value != null) {
+        return name + ": " + formatQuantity(resource.valueQuantity);
       }
       if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
+      var components = Array.isArray(resource.component) ? resource.component : [];
+      var componentValues = components.filter(function (component) {
+        return component.valueQuantity && component.valueQuantity.value != null;
+      }).map(function (component) {
+        var label = codeText(component.code);
+        return (label ? label + ": " : "") + formatQuantity(component.valueQuantity);
+      });
+      return componentValues.length ? name + ": " + componentValues.join("; ") : name;
     }
 
     // This function capitalizes the FHIR gender code for display without changing its stored value.
